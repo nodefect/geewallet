@@ -200,10 +200,10 @@ jobs:
       uses: actions/setup-dotnet@v5
       with:
         dotnet-version: '8.0.x'
-    - name: install maui workloads
-      run: dotnet workload install maui
     - name: configure
       run: .\configure.bat
+    - name: install maui workloads
+      run: dotnet workload install maui maui-android
     - name: build in DEBUG mode
       run: .\make.bat
     - name: sanity check
@@ -252,10 +252,10 @@ jobs:
         dotnet-version: '8.0.x'
     - name: HACK to emulate legacy .NETFramework uninstall
       run: del $(& "${Env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -find MSBuild\\**\\Bin\\MSBuild.exe)
-    - name: install maui workloads
-      run: dotnet workload install maui
     - name: configure
       run: .\configure.bat
+    - name: install maui workloads
+      run: dotnet workload install maui maui-android
     - name: build in DEBUG mode
       run: .\make.bat
     - name: sanity check
