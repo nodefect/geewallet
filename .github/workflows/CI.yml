@@ -31,7 +31,7 @@ jobs:
       with:
         submodules: false
     - name: Setup .NET SDK 8.0.x
-      uses: actions/setup-dotnet@v1.7.2
+      uses: actions/setup-dotnet@v5
       with:
         dotnet-version: '8.0.300'
     - name: Install Mono
@@ -170,7 +170,7 @@ jobs:
       with:
         submodules: false
     - name: Setup .NET SDK 8.0.x
-      uses: actions/setup-dotnet@v1.7.2
+      uses: actions/setup-dotnet@v5
       with:
         dotnet-version: '8.0.300'
     - name: HACK to emulate mono uninstall
@@ -197,7 +197,7 @@ jobs:
       with:
         submodules: false
     - name: Setup .NET SDK 8.0.x
-      uses: actions/setup-dotnet@v1.7.2
+      uses: actions/setup-dotnet@v5
       with:
         dotnet-version: '8.0.x'
     - name: install maui workloads
@@ -247,7 +247,7 @@ jobs:
       with:
         submodules: false
     - name: Setup .NET SDK 8.0.x
-      uses: actions/setup-dotnet@v1.7.2
+      uses: actions/setup-dotnet@v5
       with:
         dotnet-version: '8.0.x'
     - name: HACK to emulate legacy .NETFramework uninstall
@@ -276,7 +276,7 @@ jobs:
       with:
         submodules: true
     - name: Setup .NET SDK ${{ env.DotNetVersionForMauiGtk }}
-      uses: actions/setup-dotnet@v1.7.2
+      uses: actions/setup-dotnet@v5
       with:
         dotnet-version: ${{ env.DotNetVersionForMauiGtk }}
     - name: Install gtk workload & add Maui Nuget source
@@ -1252,7 +1252,7 @@ jobs:
       run: ./scripts/install_snapcraft.sh maui
         
     - name: Setup .NET SDK ${{ env.DotNetVersionForMauiGtk }}
-      uses: actions/setup-dotnet@v1.7.2
+      uses: actions/setup-dotnet@v5
       with:
         dotnet-version: ${{ env.DotNetVersionForMauiGtk }}
     
