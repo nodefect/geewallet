@@ -64,7 +64,7 @@ jobs:
         /Library/Frameworks/Xamarin.iOS.framework/Versions/Current/bin/mtouch --version
         ls -l /Library/Frameworks/Xamarin.Android.framework/Versions/ 
     - name: install maui workload
-      run: dotnet workload install maui
+      run: dotnet workload install maui maui-android
     - name: configure
       run: ./configure.sh
     - name: build in DEBUG mode
