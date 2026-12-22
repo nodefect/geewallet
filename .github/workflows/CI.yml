@@ -14,7 +14,7 @@ env:
   DOTNET_VERSION: '6.0'
   # Pin Java version to avoid error "source value 8 is obsolete and will be removed in a future release" when building for Android
   JAVA_VERSION: 17
-  GtkSharpVersion: 3.24.24.95
+  GtkSharpVersion: 3.24.24.117-develop
   DotNetVersionForMauiGtk: 8.0.200
 
 # FIXME: figure out why we need to clean after make if we
