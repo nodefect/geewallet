@@ -267,10 +267,6 @@ let version = Misc.GetCurrentVersion(rootDir)
 
 let repoInfo = Git.GetRepoInfo()
 
-if not (List.isEmpty mauiWorkloads) then
-    let globalJsonFile = "global-net8.json"
-    File.Copy(globalJsonFile, "global.json")
-
 Console.WriteLine()
 Console.WriteLine(sprintf
                       "\tConfiguration summary for geewallet %s %s"

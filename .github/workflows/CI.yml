@@ -296,6 +296,10 @@ jobs:
       uses: actions/setup-dotnet@v5
       with:
         dotnet-version: ${{ env.DotNetVersionForMauiGtk }}
+    - name: Pin .NET SDK version with global.json
+      run: |
+        echo '{"sdk":{"version":"${{ env.DotNetVersionForMauiGtk }}"}}' > global.json
+        dotnet --version
     - name: Install gtk workload & add Maui Nuget source
       run: ./scripts/prepare_maui_gtk.sh
     - name: install missing dependencies
@@ -647,6 +651,8 @@ jobs:
     - name: ownership workaround
       run: git config --global --add safe.directory '*'
 
+    - name: Delete global.json (which pins .NET to 8.x but here only 11.x is installed)
+      run: rm global.json
     - name: configure
       run: ./configure.sh
     - name: build in DEBUG mode
@@ -683,6 +689,8 @@ jobs:
     - name: ownership workaround
       run: git config --global --add safe.directory '*'
 
+    - name: Delete global.json (which pins .NET to 8.x but here only 11.x is installed)
+      run: rm global.json
     - name: configure
       run: ./configure.sh
     - name: build in DEBUG mode
@@ -717,6 +725,8 @@ jobs:
     - name: ownership workaround
       run: git config --global --add safe.directory '*'
 
+    - name: Delete global.json (which pins .NET to 8.x but here only 11.x is installed)
+      run: rm global.json
     - name: configure
       run: ./configure.sh
     - name: build in DEBUG mode
