@@ -565,9 +565,22 @@ module FrontendHelpers =
 #if XAMARIN
         Device.StartTimer(interval, Func<bool> action)
 #else
+#if GTK4
+        let uiContext = System.Threading.SynchronizationContext.Current
+
+        async {
+            let mutable running = true
+            while running do
+                do! Async.Sleep(int interval.TotalMilliseconds)
+                do! Async.SwitchToContext(uiContext)
+                running <- action()
+        }
+        |> Async.Start
+#else
         let timer = Application.Current.Dispatcher.CreateTimer(Interval = interval, IsRepeating = true)
         timer.Tick.Add(fun _ ->
             if not <| action() then timer.Stop() )
         timer.Start()
+#endif
 #endif
     let DefaultDesktopWindowSize = 500, 1000

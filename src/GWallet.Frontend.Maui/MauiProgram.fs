@@ -11,6 +11,9 @@ open Microsoft.Maui.Controls.Compatibility.Hosting
 open Microsoft.Maui.Controls
 open Microsoft.Maui.Controls.Hosting
 open Microsoft.Maui.Hosting
+#if GTK4
+open Microsoft.Maui.Platforms.Linux.Gtk4.Hosting
+#endif
 
 open ZXing.Net.Maui.Controls
 
@@ -24,7 +27,11 @@ type MauiProgram =
 
         MauiApp
             .CreateBuilder()
+#if GTK4
+            .UseMauiAppLinuxGtk4<App>()
+#else
             .UseMauiApp<App>()
+#endif
             .UseBarcodeReader()
 #if GTK && XAMARIN
             .UseMauiCompatibility()
