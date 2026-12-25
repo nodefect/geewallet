@@ -1,0 +1,66 @@
+name: Retry macOS queue timeouts
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  # Also allow checking a run that finished before this workflow was installed.
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: CI run ID to check
+        type: number
+        required: true
+
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  retry-macos:
+    # GitHub reports a failed run even when the only problem is a cancelled job.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'failure' ||
+      github.event.workflow_run.conclusion == 'cancelled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+    - name: Retry failed jobs only after a hosted macOS queue timeout
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      with:
+        script: |
+          const {actions, checks} = github.rest;
+          const {workflow_run: event, inputs, repository} = context.payload;
+          const target = {...context.repo, run_id: event?.id ?? Number(inputs.run_id)};
+          const {data: run} = await actions.getWorkflowRun(target);
+          if (run.path !== '.github/workflows/CI.yml' || run.head_repository?.id !== repository.id ||
+              !['failure', 'cancelled'].includes(run.conclusion) ||
+              (event && event.run_attempt !== run.run_attempt)) {
+            return core.info('Not a current, unsuccessful CI attempt from this repository.');
+          }
+          if (run.run_attempt >= 10) return core.info('Reached the limit of 10 CI attempts.');
+
+          const jobs = await github.paginate(actions.listJobsForWorkflowRunAttempt, {
+            ...target, attempt_number: run.run_attempt, per_page: 100
+          });
+          const cancelled = jobs.filter(job => job.conclusion === 'cancelled');
+          if (!cancelled.length) return core.info('No cancelled jobs.');
+
+          // Never undo a manual cancellation. Even unassigned jobs have a started_at.
+          for (const job of cancelled) {
+            const queuedMs = Date.parse(job.completed_at) - Date.parse(job.created_at);
+            const waitedForMac = job.labels.some(label => /^macos-/i.test(label)) &&
+              !job.runner_id && !job.steps.length && queuedMs >= 15 * 60 * 1000;
+            if (!waitedForMac) {
+              return core.info(`Job ${job.id} was not a macOS queue timeout.`);
+            }
+            const {data: annotations} = await checks.listAnnotations({...context.repo, check_run_id: job.id});
+            if (!annotations.some(a => a.message.includes('not acquired by Runner of type hosted'))) {
+              return core.info(`No hosted runner acquisition failure for job ${job.id}.`);
+            }
+          }
+
+          // One request covers all affected lanes and their dependants, preserving green jobs.
+          core.info(`Retrying failed jobs for ${run.html_url} after attempt ${run.run_attempt}.`);
+          await actions.reRunWorkflowFailedJobs(target);
