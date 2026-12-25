@@ -39,7 +39,6 @@ jobs:
               (event && event.run_attempt !== run.run_attempt)) {
             return core.info('Not a current, unsuccessful CI attempt from this repository.');
           }
-          if (run.run_attempt >= 10) return core.info('Reached the limit of 10 CI attempts.');
 
           const jobs = await github.paginate(actions.listJobsForWorkflowRunAttempt, {
             ...target, attempt_number: run.run_attempt, per_page: 100
@@ -61,6 +60,14 @@ jobs:
             }
           }
 
+          // GitHub counts full and partial re-runs, but not the initial attempt.
+          // https://docs.github.com/en/actions/reference/limits
+          const maxReruns = 50;
+          const reruns = run.run_attempt - 1;
+          if (reruns >= maxReruns) {
+            return core.setFailed(`${run.html_url} exhausted GitHub's ${maxReruns} re-runs. Start a new CI run.`);
+          }
+
           // One request covers all affected lanes and their dependants, preserving green jobs.
-          core.info(`Retrying failed jobs for ${run.html_url} after attempt ${run.run_attempt}.`);
+          core.info(`Retrying failed jobs for ${run.html_url} (re-run ${reruns + 1}/${maxReruns}).`);
           await actions.reRunWorkflowFailedJobs(target);
